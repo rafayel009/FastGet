@@ -1,0 +1,5 @@
+<!-- Add inside <manifest>, before <application> -->
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+<!-- On <application> add: android:usesCleartextTraffic="true" -->
