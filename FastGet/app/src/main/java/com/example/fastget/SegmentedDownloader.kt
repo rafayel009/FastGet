@@ -5,9 +5,15 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.File
 import java.io.RandomAccessFile
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
 
-class SegmentedDownloader(private val client: OkHttpClient = OkHttpClient()) {
+class SegmentedDownloader(
+    private val client: OkHttpClient = OkHttpClient.Builder()
+        .connectTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .build()
+) {
 
     suspend fun download(
         url: String,
@@ -77,6 +83,7 @@ class SegmentedDownloader(private val client: OkHttpClient = OkHttpClient()) {
 
     private suspend fun single(url: String, dest: File, onProgress: (Long, Long) -> Unit) {
         client.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+            if (!resp.isSuccessful) throw RuntimeException("HTTP ${resp.code}")
             val total = resp.body?.contentLength() ?: -1L
             var done = 0L
             dest.outputStream().use { out ->
